@@ -1,0 +1,254 @@
+@model List<Hoa.Models.Order>
+@{
+    ViewData["Title"] = "Dashboard - Bloom Flower";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%);
+            --accent: #ff758c;
+            --bg-page: #fcfcfc;
+            --text-main: #2d3436;
+            --text-muted: #b2bec3;
+            --card-radius: 24px;
+            --shadow: 0 10px 40px rgba(0,0,0,0.03);
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: var(--bg-page);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+        }
+
+        /* Sidebar hiện đại màu trắng */
+        .sidebar {
+            width: 280px;
+            background: #fff;
+            border-right: 1px solid #f1f1f1;
+            height: 100vh;
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .sidebar-brand { padding: 40px 30px; text-align: center; }
+        .brand-name { 
+            font-family: 'Playfair Display', serif; 
+            font-size: 1.6rem; 
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-menu { padding: 0 20px; flex: 1; }
+        .nav-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; letter-spacing: 1.5px; margin: 20px 0 10px 15px; text-transform: uppercase; }
+        
+        .nav-link-custom {
+            display: flex; align-items: center; gap: 12px; padding: 14px 20px;
+            color: #636e72; text-decoration: none; border-radius: 16px;
+            font-weight: 600; transition: all 0.3s; margin-bottom: 5px;
+        }
+
+        .nav-link-custom:hover, .nav-link-custom.active { background: #fff0f3; color: var(--accent); }
+
+        /* Vùng nội dung chính */
+        .main-content { flex: 1; margin-left: 280px; padding: 45px; }
+
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+
+        /* Thẻ thống kê */
+        .stat-card {
+            background: #fff; border-radius: var(--card-radius); padding: 25px;
+            border: none; box-shadow: var(--shadow); transition: 0.3s; height: 100%;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+
+        .stat-icon {
+            width: 52px; height: 52px; border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; margin-bottom: 18px;
+        }
+        .icon-p { background: #fff0f3; color: #ff758c; }
+        .icon-b { background: #f0f7ff; color: #0084ff; }
+        .icon-y { background: #fdf8ed; color: #f1c40f; }
+        .icon-g { background: #f0fff4; color: #27ae60; }
+
+        .stat-val { font-size: 1.8rem; font-weight: 700; color: var(--text-main); }
+        .stat-lab { color: var(--text-muted); font-weight: 500; font-size: 0.9rem; }
+
+        /* Bảng và Biểu đồ */
+        .glass-card {
+            background: #fff; border-radius: var(--card-radius); padding: 30px;
+            box-shadow: var(--shadow); border: none; margin-bottom: 30px;
+        }
+
+        .table thead th {
+            background: #fafafa; border: none; color: var(--text-muted);
+            font-size: 0.75rem; text-transform: uppercase; padding: 15px;
+        }
+
+        .table tbody td { padding: 15px; vertical-align: middle; border-top: 1px solid #f8f8f8; }
+
+        .status-pill {
+            padding: 6px 14px; border-radius: 12px; font-size: 0.75rem; font-weight: 700;
+        }
+        .s-pending { background: #fff9e6; color: #d4a017; }
+        .s-done { background: #e6fffa; color: #2d6a4f; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <h3 class="brand-name">Bloom Flower</h3>
+        <small class="text-muted fw-bold">ADMIN PANEL</small>
+    </div>
+    <div class="nav-menu">
+        <div class="nav-label">Tổng quan</div>
+        <a href="#" class="nav-link-custom active"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+        <a href="/Order" class="nav-link-custom"><i class="bi bi-cart3"></i> Đơn hàng</a>
+        <a href="/Product" class="nav-link-custom"><i class="bi bi-flower1"></i> Sản phẩm</a>
+        
+        <div class="nav-label">Hệ thống</div>
+        <a href="/Admin/Admin/Customer" class="nav-link-custom"><i class="bi bi-people"></i> Khách hàng</a>
+        <a href="/Admin/Logout" class="nav-link-custom text-danger mt-5"><i class="bi bi-box-arrow-left"></i> Đăng xuất</a>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="top-header">
+        <div>
+            <h2 class="fw-bold">Chào Admin! 🌸</h2>
+            <p class="text-muted">Hôm nay cửa hàng thế nào rồi?</p>
+        </div>
+        <div class="bg-white px-4 py-2 rounded-pill shadow-sm border">
+            <span class="small fw-bold">@DateTime.Now.ToString("dd/MM/yyyy")</span>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon icon-p"><i class="bi bi-receipt"></i></div>
+                <div class="stat-val">@ViewBag.TotalOrders</div>
+                <div class="stat-lab">Tổng đơn hàng</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon icon-b"><i class="bi bi-cash-stack"></i></div>
+                <div class="stat-val">@string.Format("{0:N0}", ViewBag.TotalRevenue)₫</div>
+                <div class="stat-lab">Doanh thu</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon icon-y"><i class="bi bi-people"></i></div>
+                <div class="stat-val">@ViewBag.TotalCustomers</div>
+                <div class="stat-lab">Khách hàng</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon icon-g"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-val">@ViewBag.Pending</div>
+                <div class="stat-lab">Đã duyệt</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="glass-card">
+                <h5 class="fw-bold mb-4"><i class="bi bi-graph-up text-danger me-2"></i>Doanh thu 6 tháng</h5>
+                <canvas id="revChart" height="140"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="glass-card">
+                <h5 class="fw-bold mb-4"><i class="bi bi-pie-chart text-warning me-2"></i>Tỉ lệ sản phẩm</h5>
+                <canvas id="prodChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold m-0">Đơn hàng mới nhất</h5>
+            <span class="badge bg-light text-dark rounded-pill">@Model.Count đơn</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Khách hàng</th>
+                        <th>Chi tiết đơn</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td><span class="fw-bold">@order.CustomerName</span></td>
+                            <td class="text-muted small">@order.OrderDetails</td>
+                            <td class="fw-bold text-danger">@string.Format("{0:N0}", order.TotalPrice)₫</td>
+                            <td>
+                                @if (order.Status == "Chờ xác nhận") { <span class="status-pill s-pending">Chờ duyệt</span> }
+                                else { <span class="status-pill s-done">Hoàn tất</span> }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<script>
+    // Data cho biểu đồ lấy từ ViewBag của bạn
+    new Chart(document.getElementById('revChart'), {
+        type: 'line',
+        data: {
+            labels: @Html.Raw(ViewBag.ChartLabels ?? "[]"),
+            datasets: [{
+                data: @Html.Raw(ViewBag.ChartData ?? "[]"),
+                borderColor: '#ff758c',
+                backgroundColor: 'rgba(255, 117, 140, 0.1)',
+                fill: true, tension: 0.4, borderWidth: 3
+            }]
+        },
+        options: { plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } }
+    });
+
+    new Chart(document.getElementById('prodChart'), {
+        type: 'doughnut',
+        data: {
+            labels: @Html.Raw(ViewBag.TopProductLabels ?? "[]"),
+            datasets: [{
+                data: @Html.Raw(ViewBag.TopProductData ?? "[]"),
+                backgroundColor: ['#ff758c', '#fad0c4', '#ff9a9e', '#a8e6cf', '#ffb347'],
+                borderWidth: 0
+            }]
+        },
+        options: { cutout: '80%', plugins: { legend: { position: 'bottom' } } }
+    });
+</script>
+
+</body>
+</html>

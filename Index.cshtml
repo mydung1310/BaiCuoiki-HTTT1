@@ -1,0 +1,200 @@
+@model IEnumerable<Hoa.Models.Product>
+
+@{
+    ViewData["Title"] = "Quản lý Sản phẩm - Bloom Flower";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --bloom-pink: #ff758c;
+        --bloom-gradient: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%);
+        --bg-soft: #fcfcfc;
+        --shadow-sm: 0 10px 30px rgba(0,0,0,0.03);
+    }
+
+    body {
+        background-color: var(--bg-soft);
+        font-family: 'Quicksand', sans-serif;
+    }
+
+    .page-title {
+        font-family: 'Playfair Display', serif;
+        color: #2d3436;
+        font-weight: 700;
+    }
+
+    /* Card thiết kế theo phong cách tối giản cao cấp */
+    .product-card {
+        background: #fff;
+        border: none;
+        border-radius: 24px;
+        box-shadow: var(--shadow-sm);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        overflow: hidden;
+    }
+
+    .product-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(255, 117, 140, 0.1);
+    }
+
+    .img-container {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .product-img {
+        height: 240px;
+        object-fit: cover;
+        transition: transform 0.6s;
+    }
+
+    .product-card:hover .product-img {
+        transform: scale(1.1);
+    }
+
+    /* Badge tồn kho kiểu mới */
+    .stock-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        padding: 6px 14px;
+        border-radius: 50px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        backdrop-filter: blur(5px);
+    }
+
+    .badge-low { background: rgba(255, 71, 87, 0.9); color: white; }
+    .badge-ok { background: rgba(255, 255, 255, 0.9); color: var(--bloom-pink); }
+
+    .price-tag {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--bloom-pink);
+    }
+
+    /* Nút bấm đồng bộ với Dashboard */
+    .btn-bloom {
+        background: var(--bloom-gradient);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 10px 25px;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+    .btn-bloom:hover {
+        opacity: 0.9;
+        color: white;
+        transform: scale(1.05);
+    }
+
+    .action-btn {
+        width: 38px;
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        transition: 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-edit { background: #fff0f3; color: #ff758c; }
+    .btn-edit:hover { background: #ff758c; color: white; }
+    
+    .btn-del { background: #f8f9fa; color: #b2bec3; }
+    .btn-del:hover { background: #ff4757; color: white; }
+
+    .btn-view { background: #f0f7ff; color: #0084ff; }
+</style>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-end mb-5">
+        <div>
+            <h2 class="page-title mb-1">Danh sách Sản phẩm 🌸</h2>
+            <p class="text-muted">Quản lý các mẫu hoa có trong cửa hàng Bloom Flower</p>
+        </div>
+        <a asp-action="Create" asp-controller="Product" class="btn btn-bloom shadow-sm">
+            <i class="bi bi-plus-lg me-2"></i> Thêm mẫu mới
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @if (Model.Any())
+        {
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="product-card">
+                        <div class="img-container">
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl" class="card-img-top product-img" alt="@item.Name" />
+                            }
+                            else
+                            {
+                                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 240px;">
+                                    <i class="bi bi-flower1 fs-1 text-muted"></i>
+                                </div>
+                            }
+                            
+                            @if (item.Stock <= 5)
+                            {
+                                <span class="stock-badge badge-low">Sắp hết: @item.Stock</span>
+                            }
+                            else
+                            {
+                                <span class="stock-badge badge-ok shadow-sm">Kho: @item.Stock</span>
+                            }
+                        </div>
+
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold m-0" style="color: #2d3436;">@item.Name</h5>
+                                <span class="price-tag">@String.Format("{0:N0}", item.Price)₫</span>
+                            </div>
+                            
+                            <p class="text-muted small mb-4" style="height: 40px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
+                                @item.Description
+                            </p>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a asp-action="Details" asp-controller="Product" asp-route-id="@item.Id" class="text-decoration-none fw-bold small text-primary">
+                                    Chi tiết <i class="bi bi-arrow-right"></i>
+                                </a>
+                                
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Edit" asp-controller="Product" asp-route-id="@item.Id" class="action-btn btn-edit" title="Chỉnh sửa">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-controller="Product" asp-route-id="@item.Id" class="action-btn btn-del" title="Xóa">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12">
+                <div class="text-center py-5 bg-white rounded-5 shadow-sm">
+                    <img src="https://cdn-icons-png.flaticon.com/512/10809/10809911.png" width="120" class="mb-4 opacity-50" />
+                    <h4 class="text-muted">Chưa có sản phẩm nào được đăng</h4>
+                    <p class="text-muted mb-4">Hãy bắt đầu bằng việc thêm những mẫu hoa thật đẹp nhé!</p>
+                    <a asp-action="Create" asp-controller="Product" class="btn btn-bloom px-5">
+                        Tạo ngay
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

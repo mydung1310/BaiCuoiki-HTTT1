@@ -1,0 +1,391 @@
+@{
+    ViewData["Title"] = "Tài khoản khách hàng";
+    var currentUser = Context.Session.GetString("CurrentUser");
+    var isLoggedIn = !string.IsNullOrEmpty(currentUser);
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] – Quán Trà Sữa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --cream:   #fdf6ee;
+            --brown:   #5c3d2e;
+            --caramel: #c8845a;
+            --light:   #f2e4d4;
+            --text:    #3a2318;
+            --muted:   #9b7b6a;
+            --white:   #ffffff;
+            --radius:  14px;
+            --shadow:  0 8px 32px rgba(92,61,46,.12);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::before {
+            width: 420px; height: 420px;
+            background: radial-gradient(circle, #e8c9a8 0%, transparent 70%);
+            top: -100px; right: -120px;
+        }
+        body::after {
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, #d4a57a55 0%, transparent 70%);
+            bottom: -80px; left: -60px;
+        }
+
+        .page-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .brand-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px; height: 64px;
+            background: var(--brown);
+            border-radius: 50%;
+            margin-bottom: .75rem;
+            font-size: 1.8rem;
+        }
+        .brand h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            color: var(--brown);
+            letter-spacing: .02em;
+        }
+        .brand p {
+            font-size: .85rem;
+            color: var(--muted);
+            margin-top: .2rem;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2.2rem 2rem;
+            animation: slideUp .45s cubic-bezier(.22,.68,0,1.2) both;
+        }
+        @@keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--light);
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 1.8rem;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: .55rem;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .9rem;
+            font-weight: 500;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all .25s;
+        }
+        .tab-btn.active {
+            background: var(--white);
+            color: var(--brown);
+            box-shadow: 0 2px 8px rgba(92,61,46,.12);
+        }
+
+        .form-panel { display: none; }
+        .form-panel.active { display: block; animation: fadeIn .3s ease; }
+        @@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .form-group { margin-bottom: 1.1rem; }
+        .form-group label {
+            display: block;
+            font-size: .8rem;
+            font-weight: 500;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: .4rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: .72rem 1rem;
+            border: 1.5px solid var(--light);
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .95rem;
+            color: var(--text);
+            background: var(--cream);
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        .form-group input:focus {
+            border-color: var(--caramel);
+            box-shadow: 0 0 0 3px rgba(200,132,90,.15);
+            background: var(--white);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: .82rem;
+            margin-top: .4rem;
+            background: var(--brown);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            letter-spacing: .03em;
+            cursor: pointer;
+            transition: background .2s, transform .15s;
+        }
+        .btn-primary:hover  { background: var(--caramel); }
+        .btn-primary:active { transform: scale(.97); }
+        .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+
+        .alert {
+            display: none;
+            padding: .75rem 1rem;
+            border-radius: 8px;
+            font-size: .88rem;
+            margin-bottom: 1rem;
+        }
+        .alert.success { background: #edf7ed; color: #2e7d32; border: 1px solid #c3e6cb; }
+        .alert.error   { background: #fdecea; color: #c0392b; border: 1px solid #f5c6cb; }
+
+        .logged-in-panel { display: none; text-align: center; }
+        .avatar {
+            width: 72px; height: 72px;
+            background: var(--light);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+        .logged-in-panel h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: var(--brown);
+            margin-bottom: .3rem;
+        }
+        .logged-in-panel p { font-size: .88rem; color: var(--muted); margin-bottom: 1.6rem; }
+
+        .btn-outline {
+            display: inline-block;
+            padding: .65rem 1.6rem;
+            border: 1.5px solid var(--brown);
+            border-radius: 8px;
+            color: var(--brown);
+            font-family: 'DM Sans', sans-serif;
+            font-size: .9rem;
+            font-weight: 500;
+            cursor: pointer;
+            background: transparent;
+            transition: all .2s;
+        }
+        .btn-outline:hover { background: var(--brown); color: var(--white); }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 1.4rem;
+            font-size: .8rem;
+            color: var(--muted);
+        }
+        .footer-note a { color: var(--caramel); text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+
+    <div class="brand">
+        <div class="brand-icon">🧋</div>
+        <h1>Quán Trà Sữa</h1>
+        <p>Chào mừng bạn ghé thăm</p>
+    </div>
+
+    <div class="card">
+
+        <!-- LOGGED IN -->
+        <div class="logged-in-panel" id="loggedInPanel"
+             style="@(isLoggedIn ? "display:block" : "display:none")">
+            <div class="avatar">👤</div>
+            <h2>Xin chào, @currentUser!</h2>
+            <p>Bạn đang đăng nhập vào tài khoản của mình.</p>
+            <button class="btn-outline" onclick="doLogout()">Đăng xuất</button>
+        </div>
+
+        <!-- AUTH FORM -->
+        <div id="authPanel" style="@(isLoggedIn ? "display:none" : "display:block")">
+            <div class="tabs">
+                <button class="tab-btn active" id="tabLogin"  onclick="switchTab('login')">Đăng nhập</button>
+                <button class="tab-btn"        id="tabReg"    onclick="switchTab('register')">Đăng ký</button>
+            </div>
+
+            <div class="alert" id="alertBox"></div>
+
+            <!-- Login -->
+            <div class="form-panel active" id="loginPanel">
+                <div class="form-group">
+                    <label>Tên đăng nhập</label>
+                    <input type="text"     id="loginUsername" placeholder="Nhập tên đăng nhập" autocomplete="username" />
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" id="loginPassword" placeholder="Nhập mật khẩu" autocomplete="current-password" />
+                </div>
+                <button class="btn-primary" onclick="doLogin()">Đăng nhập</button>
+            </div>
+
+            <!-- Register -->
+            <div class="form-panel" id="registerPanel">
+                <div class="form-group">
+                    <label>Tên đăng nhập</label>
+                    <input type="text"     id="regUsername" placeholder="Chọn tên đăng nhập" autocomplete="username" />
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <input type="password" id="regPassword" placeholder="Tạo mật khẩu" autocomplete="new-password" />
+                </div>
+                <div class="form-group">
+                    <label>Xác nhận mật khẩu</label>
+                    <input type="password" id="regConfirm"  placeholder="Nhập lại mật khẩu" autocomplete="new-password" />
+                </div>
+                <button class="btn-primary" onclick="doRegister()">Tạo tài khoản</button>
+            </div>
+        </div>
+    </div>
+
+    <p class="footer-note">
+        Bằng cách tiếp tục, bạn đồng ý với <a href="#">Điều khoản dịch vụ</a> của chúng tôi.
+    </p>
+</div>
+
+<script>
+    function switchTab(tab) {
+        document.getElementById('tabLogin').classList.toggle('active',      tab === 'login');
+        document.getElementById('tabReg').classList.toggle('active',        tab === 'register');
+        document.getElementById('loginPanel').classList.toggle('active',    tab === 'login');
+        document.getElementById('registerPanel').classList.toggle('active', tab === 'register');
+        hideAlert();
+    }
+
+    function showAlert(msg, type) {
+        const el = document.getElementById('alertBox');
+        el.textContent = msg;
+        el.className = 'alert ' + type;
+        el.style.display = 'block';
+    }
+    function hideAlert() {
+        document.getElementById('alertBox').style.display = 'none';
+    }
+
+    async function doLogin() {
+        hideAlert();
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        if (!username || !password) { showAlert('Vui lòng điền đầy đủ thông tin.', 'error'); return; }
+
+        const btn = event.currentTarget;
+        btn.disabled = true; btn.textContent = 'Đang xử lý...';
+
+        try {
+            const fd = new FormData();
+            fd.append('username', username);
+            fd.append('password', password);
+            const res  = await fetch('/Account/Login', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (data.success) {
+                showAlert(data.message, 'success');
+                setTimeout(() => location.reload(), 800);
+            } else {
+                showAlert(data.message || 'Đăng nhập thất bại.', 'error');
+            }
+        } catch {
+            showAlert('Có lỗi xảy ra. Vui lòng thử lại.', 'error');
+        } finally {
+            btn.disabled = false; btn.textContent = 'Đăng nhập';
+        }
+    }
+
+    async function doRegister() {
+        hideAlert();
+        const username = document.getElementById('regUsername').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const confirm  = document.getElementById('regConfirm').value;
+
+        if (!username || !password || !confirm) { showAlert('Vui lòng điền đầy đủ thông tin.', 'error'); return; }
+        if (password !== confirm)               { showAlert('Mật khẩu xác nhận không khớp.',    'error'); return; }
+        if (password.length < 4)                { showAlert('Mật khẩu phải có ít nhất 4 ký tự.','error'); return; }
+
+        const btn = event.currentTarget;
+        btn.disabled = true; btn.textContent = 'Đang tạo tài khoản...';
+
+        try {
+            const fd = new FormData();
+            fd.append('username', username);
+            fd.append('password', password);
+            const res  = await fetch('/Account/Login', { method: 'POST', body: fd });
+            const data = await res.json();
+            if (data.success) {
+                showAlert('Tài khoản đã được tạo! Đang đăng nhập...', 'success');
+                setTimeout(() => location.reload(), 900);
+            } else {
+                showAlert(data.message || 'Không thể tạo tài khoản.', 'error');
+            }
+        } catch {
+            showAlert('Có lỗi xảy ra. Vui lòng thử lại.', 'error');
+        } finally {
+            btn.disabled = false; btn.textContent = 'Tạo tài khoản';
+        }
+    }
+
+    async function doLogout() {
+        try {
+            await fetch('/Account/Logout', { method: 'POST', body: new FormData() });
+        } finally {
+            location.reload();
+        }
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        const loginActive = document.getElementById('loginPanel').classList.contains('active');
+        if (loginActive) doLogin(); else doRegister();
+    });
+</script>
+</body>
+</html>
